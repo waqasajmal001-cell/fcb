@@ -46,6 +46,8 @@ const DATA = {
   // your site code here (for "fcb.goatcounter.com" write "fcb").
   // It counts once the site is on a real web host.
   goatcounter: "fcb",
+  // "UC Purchase" button at the top of the page: opens WhatsApp with this message.
+  ucPurchase: { label: "UC Purchase", whatsapp: "966538585761", message: "Hi, I want to buy UC" },
   socials: [
     { name: "YouTube", url: "https://www.youtube.com/@fightingcowboy9955" }
   ]
@@ -69,6 +71,8 @@ nav .wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
 nav .links{display:flex;gap:18px;flex-wrap:wrap}
 nav .links a{text-decoration:none;font-weight:500;padding:10px 0;color:var(--mute)}
 nav .links a:hover{color:var(--ink)}
+nav .links a.uc{color:#fff;background:linear-gradient(180deg,var(--red),var(--blood));border:1px solid var(--red);border-radius:999px;padding:6px 14px;margin:4px 0;font-weight:700}
+nav .links a.uc:hover{filter:brightness(1.15)}
 .btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 22px;border-radius:2px;background:linear-gradient(#e3203f,#9e0b22);color:#fff;font-weight:700;text-decoration:none;border:0;box-shadow:0 0 24px rgba(227,32,63,.35)}
 .btn:hover{filter:brightness(1.12)}
 .btn.ghost{background:transparent;box-shadow:inset 0 0 0 1px var(--red);color:var(--ink)}
@@ -141,7 +145,7 @@ footer small{grid-column:1/-1;font-size:13px;color:var(--mute)}
 <body>
 <nav><div class="wrap">
   <a class="logo" href="#hero" id="logo"><b>F</b>CB</a>
-  <div class="links"><a href="#hero">Stream</a><a href="#giveaways">Giveaways</a><a href="#tournaments">Tournaments</a><a href="#socials">Socials</a></div>
+  <div class="links"><a href="#hero">Stream</a><a href="#giveaways">Giveaways</a><a href="#tournaments">Tournaments</a><a href="#socials">Socials</a><a class="uc" id="ucBuy" href="https://wa.me/966538585761" target="_blank" rel="noopener">UC Purchase</a></div>
 </div></nav>
 
 <header id="hero" class="band"><div class="wrap">
@@ -297,6 +301,12 @@ footer small{grid-column:1/-1;font-size:13px;color:var(--mute)}
       <a class="btn side" href="${esc(t.url)}">Register</a>
     </div>`;
   }).join('');
+
+  if (D.ucPurchase) {
+    const u = $('ucBuy');
+    u.textContent = D.ucPurchase.label;
+    u.href = `https://wa.me/${String(D.ucPurchase.whatsapp).replace(/\D/g,'')}?text=${encodeURIComponent(D.ucPurchase.message || '')}`;
+  }
 
   $('soc').innerHTML = D.socials.map(s => `<a class="btn ghost" href="${esc(s.url)}">${esc(s.name)}</a>`).join('');
 
