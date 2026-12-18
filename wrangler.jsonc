@@ -1,9 +1,13 @@
 {
-  // Cloudflare Worker that serves this folder as a static site.
+  // Cloudflare Worker that serves this folder as a static site,
+  // plus /api/subs (see worker.js) for the live YouTube subscriber count.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "fcbgaming",
+  "main": "worker.js",
   "compatibility_date": "2026-12-01",
   "assets": {
-    "directory": "./"
+    "directory": "./",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
   }
 }
