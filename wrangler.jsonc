@@ -1,0 +1,9 @@
+{
+  // Cloudflare Worker that serves this folder as a static site.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "fcbgaming",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./"
+  }
+}
