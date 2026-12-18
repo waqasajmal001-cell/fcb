@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FCB streams and giveaways</title>
-<meta name="claude:search" content="A one-page streamer website for FCB showing live stream status, the daily stream time in Pakistan time and the viewer's local time, a daily 300 UC custom room giveaway for PUBG Mobile with how to enter and rules, and upcoming community tournaments such as a 4v4 Team Deathmatch cup with prizes and a registration countdown. Dark gothic blood raven style in black and crimson, with a raven and blood moon illustration and countdown timers. Also known as a streamer landing page, gaming channel hub or link-in-bio page.">
+<meta name="claude:search" content="A one-page streamer website for FCB showing live stream status, the daily stream time in Pakistan time and the viewer's local time, a daily 300 UC custom room giveaway for PUBG Mobile with how to enter and rules, and upcoming community tournaments such as a 4v4 Team Deathmatch cup with prizes and a registration countdown. Dark gothic blood raven style in black and crimson, with the FCB Gaming logo and countdown timers. Also known as a streamer landing page, gaming channel hub or link-in-bio page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
@@ -91,7 +91,9 @@ a:focus-visible,.btn:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .off .dot{background:#6b5a5c;box-shadow:none}
 .cta{display:flex;gap:12px;flex-wrap:wrap}
 .screen{position:relative;border-radius:4px;overflow:hidden;background:var(--deep);border:1px solid var(--blood);box-shadow:0 0 60px rgba(142,10,31,.55);aspect-ratio:16/9}
-.screen svg{display:block;width:100%;height:100%}
+.screen{background:#000}
+.screen .logo-art{display:block;width:100%;height:100%;object-fit:contain;padding:6px 0 54px}
+@media(max-width:480px){.screen{aspect-ratio:4/3}.screen .logo-art{padding:40px 0 62px}}
 .screen .over{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:14px;pointer-events:none}
 .screen .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .pill{background:var(--red);color:#fff;font-weight:700;font-size:13px;padding:3px 10px;border-radius:2px}
@@ -165,35 +167,7 @@ footer small{grid-column:1/-1;font-size:13px;color:var(--mute)}
   </div>
   <div>
     <div class="screen">
-      <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" aria-label="Illustration of a black raven with spread wings in front of a blood-red moon">
-        <defs>
-          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050203"/><stop offset="1" stop-color="#2a0609"/></linearGradient>
-          <radialGradient id="moon" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ff4a5f"/><stop offset="1" stop-color="#7a0a16"/></radialGradient>
-          <radialGradient id="glow"><stop offset="0" stop-color="#e3203f" stop-opacity=".55"/><stop offset="1" stop-color="#e3203f" stop-opacity="0"/></radialGradient>
-        </defs>
-        <rect width="640" height="360" fill="url(#sky)"/>
-        <circle cx="330" cy="170" r="190" fill="url(#glow)"/>
-        <circle cx="330" cy="170" r="112" fill="url(#moon)"/>
-        <path d="M250 150 q30 -8 60 0 M360 200 q40 -10 70 2" stroke="#4a0711" stroke-width="6" stroke-linecap="round" fill="none" opacity=".6"/>
-        <path d="M0 290 L60 250 L90 268 L140 210 L170 240 L230 228 L300 262 L360 236 L420 258 L470 220 L520 246 L580 214 L640 244 V360 H0Z" fill="#1a0508"/>
-        <path d="M70 255 v-50 l8 -14 8 14 v50 M100 260 v-30 l6 -10 6 10 v30 M540 236 v-46 l9 -16 9 16 v46" fill="#120406"/>
-        <path d="M0 312 Q120 280 240 300 T480 296 T640 288 V360 H0Z" fill="#0b0304"/>
-        <g id="raven">
-          <path d="M318 186 C280 150 220 118 140 104 L172 124 L128 128 L166 144 L126 152 L166 164 L134 178 L180 180 L156 194 C220 192 270 198 314 208Z" fill="#050203"/>
-          <path d="M342 186 C380 150 440 118 520 104 L488 124 L532 128 L494 144 L534 152 L494 164 L526 178 L480 180 L504 194 C440 192 390 198 346 208Z" fill="#050203"/>
-          <path d="M180 132 C230 140 280 160 316 190 M480 132 C430 140 380 160 344 190" stroke="#e3203f" stroke-width="1.5" fill="none" opacity=".55"/>
-          <ellipse cx="330" cy="205" rx="22" ry="40" fill="#050203"/>
-          <path d="M314 236 L304 280 L318 270 L330 288 L342 270 L356 280 L346 236Z" fill="#050203"/>
-          <circle cx="330" cy="162" r="16" fill="#050203"/>
-          <path d="M323 168 L330 190 L337 168Z" fill="#1d1012"/>
-          <circle cx="323" cy="158" r="2.6" fill="#ff3b4f"/><circle cx="337" cy="158" r="2.6" fill="#ff3b4f"/>
-        </g>
-        <g fill="#050203">
-          <path class="fall" d="M120 60 q8 14 0 30 q-8 -16 0 -30Z"/>
-          <path class="fall" style="animation-delay:-3s" d="M560 30 q8 14 0 30 q-8 -16 0 -30Z"/>
-          <path class="fall" style="animation-delay:-5s" d="M440 80 q6 10 0 22 q-6 -12 0 -22Z" fill="#8e0a1f"/>
-        </g>
-      </svg>
+      <img class="logo-art" src="logo.webp" width="800" height="800" alt="FCB Gaming logo">
       <div class="over">
         <div class="top"><span class="pill" id="livePill">LIVE</span><span class="pill dark" id="platform">YouTube</span></div>
         <div class="bot"><strong id="liveTitle"></strong><a class="play" id="play" href="#" aria-label="Open the stream"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M7 4 L20 12 L7 20Z" fill="#170a0d"/></svg></a></div>
