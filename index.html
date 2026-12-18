@@ -299,9 +299,14 @@ footer small{grid-column:1/-1;font-size:13px;color:var(--mute)}
     const sc = document.createElement('script');
     sc.async = true; sc.src = 'https://gc.zgo.at/count.js'; sc.dataset.goatcounter = base + '/count';
     document.body.appendChild(sc);
-    fetch(base + '/counter/TOTAL.json').then(r => r.ok ? r.json() : null).then(j => {
+    // GoatCounter caches each counter URL for hours. A start date before the
+    // site existed gives the same all-time total, and changing it every
+    // 5 minutes keeps the number fresh.
+    const slot = Math.floor(Date.now() / 300000) % 7000;
+    const start = new Date(Date.UTC(2000, 0, 1) + slot * 86400000).toISOString().slice(0, 10);
+    fetch(base + '/counter/TOTAL.json?start=' + start).then(r => r.ok ? r.json() : null).then(j => {
       if (!j || j.count == null) return;
-      $('visitCount').textContent = String(j.count);
+      $('visitCount').textContent = Number(String(j.count).replace(/\D/g, '')).toLocaleString();
       $('visits').hidden = false;
     }).catch(() => {});
   }
