@@ -17,8 +17,8 @@
 const DATA = {
   name: "FCB",
   tagline: "PUBG Mobile live every night from 10 PM Pakistan time, with a 300 UC custom room giveaway every day.",
-  isLive: true,                     // true shows the red LIVE badge
-  liveTitle: "Erangel scrims with viewers, road to Conqueror",
+  isLive: "auto",                  // "auto" = LIVE during stream hours below, or true / false
+  liveTitle: "Custom rooms and the daily 300 UC giveaway",
   watchUrl: "https://www.youtube.com/@fightingcowboy9955",   // your channel or live link
   platform: "YouTube",
   // Stream time, written in your own time zone. utcOffset 5 = Pakistan time.
@@ -45,12 +45,9 @@ const DATA = {
   // "Allow adding visitor counts on your website" in its settings, and put
   // your site code here (for "fcb.goatcounter.com" write "fcb").
   // It counts once the site is on a real web host.
-  goatcounter: "",
+  goatcounter: "fcb",
   socials: [
-    { name: "YouTube", url: "https://www.youtube.com/@fightingcowboy9955" },
-    { name: "Instagram", url: "https://www.instagram.com/" },
-    { name: "TikTok", url: "https://www.tiktok.com/" },
-    { name: "Discord", url: "https://discord.com/" }
+    { name: "YouTube", url: "https://www.youtube.com/@fightingcowboy9955" }
   ]
 };
 </script>
@@ -134,10 +131,10 @@ footer{background:var(--deep);border-top:1px solid var(--blood)}
 footer .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
 footer p{color:var(--mute)}
 footer .soc{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
-.visits{grid-column:1/-1;display:flex;align-items:baseline;gap:10px}.visits b{font:900 36px/1 Cinzel,serif;color:var(--red)}.visits span{color:var(--mute)}
+.visits[hidden]{display:none}.visits{grid-column:1/-1;display:flex;align-items:baseline;gap:10px}.visits b{font:900 36px/1 Cinzel,serif;color:var(--red)}.visits span{color:var(--mute)}
 footer small{grid-column:1/-1;font-size:13px;color:var(--mute)}
 @media(max-width:820px){#hero .wrap{grid-template-columns:minmax(0,1fr)}.rules{grid-template-columns:minmax(0,1fr)}.tour{grid-template-columns:72px minmax(0,1fr)}.tour .side{grid-column:2}.next{grid-template-columns:minmax(0,1fr)}footer .wrap{grid-template-columns:minmax(0,1fr)}footer .soc{justify-content:flex-start}}
-@media(max-width:480px){.week{grid-template-columns:minmax(0,1fr)}.give{grid-template-columns:minmax(0,1fr)}.coin{grid-row:auto;width:72px;height:72px}nav .links{gap:14px;font-size:15px}}
+@media(max-width:480px){.screen .bot strong{font-size:13px;padding:4px 8px;max-width:60%}.play{width:48px;height:48px}.week{grid-template-columns:minmax(0,1fr)}.give{grid-template-columns:minmax(0,1fr)}.coin{grid-row:auto;width:72px;height:72px}nav .links{gap:14px;font-size:15px}}
 @media(prefers-reduced-motion:no-preference){.live .dot{animation:pulse 1.4s infinite}@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(227,32,63,0)}}#raven{animation:glide 5s ease-in-out infinite alternate}@keyframes glide{to{transform:translateY(-10px)}}.fall{animation:fall 7s linear infinite}@keyframes fall{from{transform:translateY(-40px)}to{transform:translateY(400px)}}}
 </style>
 </head>
@@ -241,10 +238,15 @@ footer small{grid-column:1/-1;font-size:13px;color:var(--mute)}
   $('liveTitle').textContent = D.liveTitle;
   $('platform').textContent = D.platform;
   for (const id of ['watch','play']) $(id).href = D.watchUrl;
-  $('status').className = 'status ' + (D.isLive ? 'live' : 'off');
-  $('statusText').textContent = D.isLive ? 'Live now on ' + D.platform : 'Offline. See the schedule below';
-  $('livePill').textContent = D.isLive ? 'LIVE' : 'OFFLINE';
-  $('watch').textContent = D.isLive ? 'Watch live' : 'Visit the channel';
+  const liveNow = (() => {
+    if (D.isLive !== 'auto') return !!D.isLive;
+    const st = D.stream, h = (new Date().getUTCHours() + new Date().getUTCMinutes() / 60 + st.utcOffset) % 24;
+    return st.end > 24 ? (h >= st.start || h < st.end - 24) : (h >= st.start && h < st.end);
+  })();
+  $('status').className = 'status ' + (liveNow ? 'live' : 'off');
+  $('statusText').textContent = liveNow ? 'Live now on ' + D.platform : 'Offline. Next stream at ' + D.stream.start % 12 + ' PM ' + D.stream.zone;
+  $('livePill').textContent = liveNow ? 'LIVE' : 'OFFLINE';
+  $('watch').textContent = liveNow ? 'Watch live' : 'Visit the channel';
 
   const S = D.stream;
   const nextStart = () => { const d = new Date(); d.setUTCHours(S.start - S.utcOffset, 0, 0, 0); if (d.getTime() + (S.end - S.start) * 36e5 <= Date.now()) d.setUTCDate(d.getUTCDate() + 1); else if (d < Date.now()) return null; return d; };
