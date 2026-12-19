@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://fcbgaming.waqasajmal001.workers.dev/sitemap.xml
