@@ -36,7 +36,10 @@
 const DATA = {
   name: "FCB",
   tagline: "PUBG Mobile live every night from 10 PM Pakistan time, with a 300 UC custom room giveaway every day.",
-  isLive: "auto",                  // "auto" = LIVE during stream hours below, or true / false
+  isLive: "auto",                  // "auto" = asks YouTube if you are live (falls back to stream hours below), or true / false
+  // Cloudflare Worker that tells the page if the channel is live right now.
+  // When it is, the logo box plays the live stream.
+  liveCheckUrl: "https://fcbgaming.waqasajmal001.workers.dev/api/live",
   liveTitle: "Custom rooms and the daily 300 UC giveaway",
   watchUrl: "https://www.youtube.com/@fightingcowboy9955",   // your channel or live link
   platform: "YouTube",
@@ -122,6 +125,9 @@ a:focus-visible,.btn:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .cta{display:flex;gap:12px;flex-wrap:wrap}
 .screen{position:relative;border-radius:4px;overflow:hidden;background:var(--deep);border:1px solid var(--blood);box-shadow:0 0 60px rgba(142,10,31,.55);aspect-ratio:16/9}
 .screen{background:#000}
+.screen iframe{display:block;width:100%;height:100%;border:0}
+.screen.playing{aspect-ratio:16/9}
+.screen.playing .over{display:none}
 .screen .logo-art{display:block;width:100%;height:100%;object-fit:contain;padding:6px 0 54px}
 @media(max-width:480px){.screen{aspect-ratio:4/3}.screen .logo-art{padding:40px 0 62px}}
 .screen .over{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:14px;pointer-events:none}
@@ -209,7 +215,7 @@ footer small{grid-column:1/-1;font-size:13px;color:var(--mute)}
     </div>
   </div>
   <div>
-    <div class="screen">
+    <div class="screen" id="screen">
       <img class="logo-art" src="logo.webp" width="800" height="800" alt="FCB Gaming logo">
       <div class="over">
         <div class="top"><span class="pill" id="livePill">LIVE</span><span class="pill dark" id="platform">YouTube</span></div>
@@ -284,15 +290,41 @@ footer small{grid-column:1/-1;font-size:13px;color:var(--mute)}
   $('liveTitle').textContent = D.liveTitle;
   $('platform').textContent = D.platform;
   for (const id of ['watch','play']) $(id).href = D.watchUrl;
-  const liveNow = (() => {
+  const showLive = (liveNow, videoId) => {
+    $('status').className = 'status ' + (liveNow ? 'live' : 'off');
+    $('statusText').textContent = liveNow ? 'Live now on ' + D.platform : 'Offline. Next stream at ' + D.stream.start % 12 + ' PM ' + D.stream.zone;
+    $('livePill').textContent = liveNow ? 'LIVE' : 'OFFLINE';
+    $('watch').textContent = liveNow ? 'Watch live' : 'Visit the channel';
+    $('watch').href = videoId ? 'https://www.youtube.com/watch?v=' + videoId : D.watchUrl;
+    // Play the live stream in the logo box while live; show the logo otherwise.
+    const box = $('screen'), cur = box.querySelector('iframe');
+    if (cur && cur.dataset.id === videoId) return;
+    if (cur) cur.remove();
+    box.querySelector('.logo-art').hidden = !!videoId;
+    box.classList.toggle('playing', !!videoId);
+    if (videoId) {
+      const f = document.createElement('iframe');
+      f.dataset.id = videoId;
+      f.src = 'https://www.youtube.com/embed/' + encodeURIComponent(videoId) + '?autoplay=1&mute=1&playsinline=1&rel=0';
+      f.title = 'FCB live stream';
+      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      f.allowFullscreen = true;
+      box.prepend(f);
+    }
+  };
+  const bySchedule = () => {
     if (D.isLive !== 'auto') return !!D.isLive;
     const st = D.stream, h = (new Date().getUTCHours() + new Date().getUTCMinutes() / 60 + st.utcOffset) % 24;
     return st.end > 24 ? (h >= st.start || h < st.end - 24) : (h >= st.start && h < st.end);
-  })();
-  $('status').className = 'status ' + (liveNow ? 'live' : 'off');
-  $('statusText').textContent = liveNow ? 'Live now on ' + D.platform : 'Offline. Next stream at ' + D.stream.start % 12 + ' PM ' + D.stream.zone;
-  $('livePill').textContent = liveNow ? 'LIVE' : 'OFFLINE';
-  $('watch').textContent = liveNow ? 'Watch live' : 'Visit the channel';
+  };
+  showLive(bySchedule(), null);
+  // Ask YouTube (through the Worker) every minute; if that fails, keep the schedule guess.
+  if (D.isLive === 'auto' && D.liveCheckUrl && location.protocol.startsWith('http')) {
+    const check = () => fetch(D.liveCheckUrl).then(r => r.ok ? r.json() : null)
+      .then(j => { if (j && typeof j.live === 'boolean') showLive(j.live, j.live ? j.videoId : null); }).catch(() => {});
+    check();
+    setInterval(check, 60000);
+  }
 
   const S = D.stream;
   const nextStart = () => { const d = new Date(); d.setUTCHours(S.start - S.utcOffset, 0, 0, 0); if (d.getTime() + (S.end - S.start) * 36e5 <= Date.now()) d.setUTCDate(d.getUTCDate() + 1); else if (d < Date.now()) return null; return d; };
