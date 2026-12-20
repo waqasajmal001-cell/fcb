@@ -196,6 +196,62 @@ footer small{grid-column:1/-1;font-size:13px;color:var(--mute)}
 @media(max-width:820px){#hero .wrap{grid-template-columns:minmax(0,1fr)}.rules{grid-template-columns:minmax(0,1fr)}.tour{grid-template-columns:72px minmax(0,1fr)}.tour .side{grid-column:2}.next{grid-template-columns:minmax(0,1fr)}footer .wrap{grid-template-columns:minmax(0,1fr)}footer .soc{justify-content:flex-start}}
 @media(max-width:480px){.screen .bot strong{font-size:13px;padding:4px 8px;max-width:60%}.play{width:48px;height:48px}.week{grid-template-columns:minmax(0,1fr)}.give{grid-template-columns:minmax(0,1fr)}.coin{grid-row:auto;width:72px;height:72px}nav .links{gap:8px;font-size:14px}nav .links a{padding:5px 11px}}
 @media(prefers-reduced-motion:no-preference){.live .dot{animation:pulse 1.4s infinite}@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(227,32,63,0)}}#raven{animation:glide 5s ease-in-out infinite alternate}@keyframes glide{to{transform:translateY(-10px)}}.fall{animation:fall 7s linear infinite}@keyframes fall{from{transform:translateY(-40px)}to{transform:translateY(400px)}}}
+
+/* ===== Look refresh (2026-12-20) ===== */
+body{background:radial-gradient(ellipse 90% 50% at 50% -10%,rgba(142,10,31,.35),transparent 70%) no-repeat,var(--bg)}
+.kicker{display:inline-flex;align-items:center;gap:10px;margin:0 0 10px;color:var(--red);font:700 13px/1 Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.22em}
+.kicker::before{content:"";width:28px;height:2px;background:linear-gradient(90deg,transparent,var(--red))}
+h2{position:relative;padding-bottom:14px}
+h2::after{content:"";position:absolute;left:0;bottom:0;width:72px;height:3px;background:linear-gradient(90deg,var(--red),transparent);box-shadow:0 0 12px rgba(227,32,63,.8)}
+#hero{position:relative;overflow:hidden;min-height:min(86vh,760px);display:flex;align-items:center}
+#hero>.wrap{position:relative;z-index:1;width:100%}
+#hero h1{background:linear-gradient(180deg,#fff 20%,#ffc9d1 55%,var(--red) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 28px rgba(227,32,63,.55));letter-spacing:.02em}
+.stats{list-style:none;display:flex;flex-wrap:wrap;gap:12px;margin:28px 0 0;padding:0}
+.stats li{background:rgba(19,8,9,.75);border:1px solid var(--line);border-left:3px solid var(--red);padding:8px 14px;border-radius:2px}
+.stats b{display:block;font:900 22px/1.1 Cinzel,serif;color:#fff}
+.stats span{font-size:13px;color:var(--mute)}
+.embers{position:absolute;inset:0;pointer-events:none}
+.embers i{position:absolute;bottom:-10px;width:4px;height:4px;border-radius:50%;background:#ff5a6e;box-shadow:0 0 8px 2px rgba(227,32,63,.8);opacity:0}
+.embers i:nth-child(1){left:6%}.embers i:nth-child(2){left:14%;animation-delay:2s!important}.embers i:nth-child(3){left:23%;animation-delay:4.5s!important}.embers i:nth-child(4){left:31%;animation-delay:1s!important}.embers i:nth-child(5){left:42%;animation-delay:6s!important}.embers i:nth-child(6){left:51%;animation-delay:3s!important}.embers i:nth-child(7){left:60%;animation-delay:7s!important}.embers i:nth-child(8){left:68%;animation-delay:.5s!important}.embers i:nth-child(9){left:76%;animation-delay:5s!important}.embers i:nth-child(10){left:84%;animation-delay:2.5s!important}.embers i:nth-child(11){left:91%;animation-delay:8s!important}.embers i:nth-child(12){left:97%;animation-delay:3.8s!important}
+@media(prefers-reduced-motion:no-preference){.embers i{animation:ember 9s linear infinite}@keyframes ember{0%{transform:translate(0,0);opacity:0}10%{opacity:.9}100%{transform:translate(30px,-90vh);opacity:0}}}
+.screen{border-color:rgba(227,32,63,.55)}
+.screen::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(var(--red),var(--red)) top left/22px 2px,linear-gradient(var(--red),var(--red)) top left/2px 22px,linear-gradient(var(--red),var(--red)) bottom right/22px 2px,linear-gradient(var(--red),var(--red)) bottom right/2px 22px;background-repeat:no-repeat}
+.screen.playing::after{display:none}
+.week{border-radius:2px;overflow:hidden}
+/* giveaway card: info left, countdown right on wide screens */
+.give{position:relative;overflow:hidden;padding:clamp(20px,3vw,36px);border-color:rgba(227,32,63,.35)}
+.give::before{content:"UC";position:absolute;right:-10px;bottom:-40px;font:900 220px/1 Cinzel,serif;color:rgba(227,32,63,.05);pointer-events:none}
+.give .uc{font-size:clamp(56px,7vw,80px);text-shadow:0 0 30px rgba(227,32,63,.45)}
+.give ol{list-style:none;padding:0;margin:22px 0 8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;counter-reset:st}
+.give li{counter-increment:st;margin:0;background:rgba(5,2,3,.6);border:1px solid var(--line);border-radius:4px;padding:14px 16px 14px 56px;position:relative}
+.give li::before{content:counter(st);position:absolute;left:14px;top:12px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--red);color:#fff;font:900 15px/1 Cinzel,serif;box-shadow:0 0 12px rgba(227,32,63,.6)}
+.clabel{grid-column:1/-1;margin:16px 0 0;color:var(--mute);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.14em}
+.count span{min-width:78px;padding:8px 12px;border-color:rgba(227,32,63,.35);background:linear-gradient(180deg,#1a0a0d,#070304);border-radius:4px}
+.count b{font-size:34px;color:#fff;text-shadow:0 0 14px rgba(227,32,63,.5)}
+/* rules */
+.rules{border-left:3px solid var(--red)}
+.rules ul{list-style:none;padding-left:0}
+.rules li{position:relative;padding-left:26px}
+.rules li::before{content:"";position:absolute;left:2px;top:.55em;width:9px;height:9px;background:var(--red);transform:rotate(45deg);box-shadow:0 0 8px rgba(227,32,63,.7)}
+/* card hover */
+.give,.goal,.next,.rules{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+.give:hover,.goal:hover,.next:hover{transform:translateY(-3px);box-shadow:0 14px 40px rgba(142,10,31,.35);border-color:rgba(227,32,63,.7)}
+.goal .bar{height:20px}
+.goal .bar i{background:linear-gradient(90deg,var(--blood),var(--red),#ff6a7f),repeating-linear-gradient(45deg,transparent 0 10px,rgba(255,255,255,.12) 10px 20px);background-blend-mode:overlay}
+.next{position:relative;overflow:hidden}
+.next::before{content:"FREE ENTRY";position:absolute;top:22px;right:-44px;transform:rotate(35deg);background:#ffd24a;color:#1a0505;font:900 12px/1 Inter,sans-serif;letter-spacing:.12em;padding:7px 52px;box-shadow:0 0 18px rgba(255,190,40,.5)}
+.btn{border-radius:3px;transition:filter .2s,transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 0 32px rgba(227,32,63,.6)}
+.btn.ghost:hover{background:rgba(227,32,63,.12)}
+.social svg{flex:none}
+.social.youtube:hover{color:#fff;background:#ff0033;box-shadow:0 0 22px rgba(255,0,51,.5)}
+.social.whatsapp:hover{color:#fff;background:#1fa855;box-shadow:0 0 22px rgba(37,211,102,.45)}
+.social.discord:hover{color:#fff;background:#5865f2;box-shadow:0 0 22px rgba(88,101,242,.5)}
+footer .logo{font-family:Inter,system-ui,sans-serif;font-weight:700;font-size:24px}
+.rv .reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
+.rv .reveal.in{opacity:1;transform:none}
+@media(max-width:820px){#hero{min-height:0}.next::before{top:16px;right:-50px;font-size:10px}}
+@media(max-width:480px){.stats{gap:6px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.stats li{padding:6px 8px}.stats b{font-size:17px}.stats span{font-size:11.5px;line-height:1.3;display:block}.count span{min-width:64px}.count b{font-size:28px}}
 </style>
 </head>
 <body>
@@ -204,15 +260,21 @@ footer small{grid-column:1/-1;font-size:13px;color:var(--mute)}
   <div class="links"><a href="#hero">Stream</a><a href="#giveaways">Giveaways</a><a href="#tournaments">Tournaments</a><a href="#socials">Socials</a><a class="uc" id="ucBuy" href="https://wa.me/966538585761" target="_blank" rel="noopener"><span class="star" aria-hidden="true">★</span>UC Purchase<span class="hot">HOT</span></a><a class="uc" id="collab" href="https://wa.me/966538585761" target="_blank" rel="noopener">Collaboration</a></div>
 </div></nav>
 
-<header id="hero" class="band"><div class="wrap">
+<header id="hero" class="band"><div class="embers" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="wrap">
   <div>
     <div class="status" id="status"><span class="dot"></span><span id="statusText">Live now</span></div>
+    <p class="kicker">FightingCowBoy · PUBG Mobile</p>
     <h1 id="name">FCB</h1>
     <p class="tag" id="tagline"></p>
     <div class="cta">
       <a class="btn" id="watch" href="#">Watch the stream</a>
       <a class="btn ghost" href="#giveaways">Enter a giveaway</a>
     </div>
+    <ul class="stats">
+      <li><b>300 UC</b><span>giveaway every day</span></li>
+      <li><b>Free</b><span>TDM tournaments</span></li>
+      <li><b>10 PM</b><span>live every night</span></li>
+    </ul>
   </div>
   <div>
     <div class="screen" id="screen">
@@ -228,11 +290,11 @@ footer small{grid-column:1/-1;font-size:13px;color:var(--mute)}
 
 <section id="giveaways" class="band"><div class="wrap">
   <div class="sec-head">
-    <h2>UC giveaways</h2>
+    <div><p class="kicker">Daily drops</p><h2>UC giveaways</h2></div>
     <p>A 300 UC pack goes to the winner of the custom room every day. The countdown shows when tonight's room starts.</p>
   </div>
-  <div class="gives" id="gives"></div>
-  <div class="rules">
+  <div class="reveal gives" id="gives"></div>
+  <div class="reveal rules">
     <h3>Giveaway rules</h3>
     <ul id="rules"></ul>
   </div>
@@ -240,10 +302,10 @@ footer small{grid-column:1/-1;font-size:13px;color:var(--mute)}
 
 <section id="subgoal" class="band"><div class="wrap">
   <div class="sec-head">
-    <h2>Road to 1,000 subscribers</h2>
+    <div><p class="kicker">Channel goal</p><h2>Road to 1,000 subscribers</h2></div>
     <p>Help the channel hit 1,000 YouTube subscribers. When we get there, 5 Royal Passes are given away live on stream.</p>
   </div>
-  <div class="goal" id="goal">
+  <div class="reveal goal" id="goal">
     <div>
       <div class="nums"><b id="subNow">?</b><span id="subTarget">/ 1,000 subscribers</span></div>
       <div class="bar" role="progressbar" aria-label="Subscriber goal progress" aria-valuemin="0" aria-valuemax="1000" id="subBar"><i id="subFill"></i></div>
@@ -260,15 +322,15 @@ footer small{grid-column:1/-1;font-size:13px;color:var(--mute)}
 
 <section id="tournaments" class="band"><div class="wrap">
   <div class="sec-head">
-    <h2>Upcoming tournaments</h2>
+    <div><p class="kicker">Compete</p><h2>Upcoming tournaments</h2></div>
     <p>Community tournaments open to every PUBG Mobile player. Room details are shared on stream before each match.</p>
   </div>
-  <div class="next" id="next"></div>
+  <div class="reveal next" id="next"></div>
   <div id="tours"></div>
   </div></section>
 
 <footer id="socials" class="band"><div class="wrap">
-  <div><span class="logo"><b>F</b>CB</span><p style="margin:6px 0 0">Follow for stream alerts and giveaway drops.</p></div>
+  <div><span class="logo"><b>F</b>ighting<b>C</b>ow<b>B</b>oy</span><p style="margin:6px 0 0">Follow for stream alerts and giveaway drops.</p></div>
   <div class="soc" id="soc"></div>
   <div class="visits" id="visits" hidden><b id="visitCount">0</b><span>site visits</span></div>
   <small>FCB is an independent creator. Giveaways are run by FCB and are not sponsored, endorsed or run by PUBG Mobile, Krafton, Tencent or any streaming platform. UC is never sold or traded here.</small>
@@ -342,7 +404,7 @@ footer small{grid-column:1/-1;font-size:13px;color:var(--mute)}
       <div class="uc">${esc(g.uc)}<small>UC</small></div>
       <div><h3>${esc(g.title)}</h3><span>${esc(g.winners)} winner${g.winners == 1 ? '' : 's'} · ${g.daily ? 'every day, in the custom room on stream' : 'draw ' + esc(days[when(g.ends).getDay()]) + ' ' + when(g.ends).getDate() + ' ' + months[when(g.ends).getMonth()] + ', ' + esc(fmtTime(when(g.ends)))}</span></div>
       <ol>${g.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
-      ${g.daily ? (nextStart() ? `<div class="count" data-end="${nextStart().toISOString()}" data-daily="1"></div>` : '<div class="count done">Room is running now. Join the stream!</div>') : `<div class="count" data-end="${esc(g.ends)}"></div>`}
+      ${g.daily ? (nextStart() ? `<p class="clabel">Tonight's room opens in</p><div class="count" data-end="${nextStart().toISOString()}" data-daily="1"></div>` : '<div class="count done">Room is running now. Join the stream!</div>') : `<div class="count" data-end="${esc(g.ends)}"></div>`}
     </article>`).join('');
   $('rules').innerHTML = D.rules.map(r => `<li>${esc(r)}</li>`).join('');
 
@@ -387,7 +449,19 @@ footer small{grid-column:1/-1;font-size:13px;color:var(--mute)}
     u.href = `https://wa.me/${String(w.whatsapp).replace(/\D/g,'')}?text=${encodeURIComponent(w.message || '')}`;
   });
 
-  $('soc').innerHTML = D.socials.map(s => `<a class="btn ghost" href="${esc(s.url)}">${esc(s.name)}</a>`).join('');
+  const icons = {
+    youtube: '<path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12 31 31 0 0 0 1 16.8a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8ZM9.7 15.1V8.9l5.8 3.1Z"/>',
+    whatsapp: '<path d="M12 1.5A10.4 10.4 0 0 0 3 17.2L1.5 22.5l5.4-1.4A10.4 10.4 0 1 0 12 1.5Zm0 19a8.6 8.6 0 0 1-4.4-1.2l-.3-.2-3.2.8.9-3.1-.2-.3A8.6 8.6 0 1 1 12 20.5Zm4.7-6.4c-.3-.1-1.5-.8-1.8-.9s-.4-.1-.6.1-.7.9-.8 1-.3.2-.6.1a7 7 0 0 1-3.5-3c-.3-.5.3-.4.8-1.4.1-.2 0-.3 0-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.5-.3Z"/>',
+    discord: '<path d="M20.3 4.4A19.6 19.6 0 0 0 15.4 3l-.6 1.3a18 18 0 0 0-5.6 0L8.6 3a19.5 19.5 0 0 0-4.9 1.5A20.3 20.3 0 0 0 .2 18.1 19.8 19.8 0 0 0 6.2 21l1.3-2a12.7 12.7 0 0 1-2-1l.5-.4a14 14 0 0 0 12 0l.5.4-2 1 1.3 2a19.7 19.7 0 0 0 6-3A20.2 20.2 0 0 0 20.3 4.4ZM8.3 15.3c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.2 1.1 2.1 2.4-.9 2.4-2.1 2.4Zm7.4 0c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.2 1.1 2.1 2.4-.9 2.4-2.1 2.4Z"/>'
+  };
+  $('soc').innerHTML = D.socials.map(s => { const k = s.name.toLowerCase(); return `<a class="btn ghost social ${icons[k] ? k : ''}" href="${esc(s.url)}" target="_blank" rel="noopener">${icons[k] ? `<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">${icons[k]}</svg>` : ''}${esc(s.name)}</a>`; }).join('');
+
+  // Fade sections in as they scroll into view.
+  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('rv');
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold: .12});
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+  }
 
   if (/^[a-z0-9-]+$/.test(D.goatcounter) && location.protocol.startsWith('http')) {
     const base = `https://${D.goatcounter}.goatcounter.com`;
