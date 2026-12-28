@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tournament sign-ups | FCB</title>
+<link rel="icon" type="image/png" href="icon.png">
+<style>
+:root{color-scheme:dark;--line:#3a151a;--mute:#bfa2a6}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:900px;padding:24px 16px 60px;background:#0b0607;color:#f3e9e6;font:16px/1.5 Inter,system-ui,sans-serif}
+[hidden]{display:none!important}
+h1{font-size:28px;line-height:1.2;margin:0 0 6px}
+p{margin:0 0 16px;color:var(--mute)}
+label{font-weight:700}
+input{display:block;width:100%;max-width:360px;min-height:46px;margin:4px 0 14px;padding:10px 12px;font:inherit;color:inherit;background:#050203;border:1px solid #75434b;border-radius:4px}
+button{min-height:44px;padding:8px 18px;font:700 16px/1.4 inherit;font-family:inherit;color:#fff;background:#b3132d;border:1px solid #e3203f;border-radius:4px;cursor:pointer}
+button.plain{background:transparent}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+#msg{color:#ff9aa8;font-weight:700}
+article{background:#1b0c0f;border:1px solid var(--line);border-radius:4px;padding:16px;margin-bottom:12px}
+article header{display:flex;justify-content:space-between;gap:12px;align-items:start}
+h2{font-size:20px;margin:0;overflow-wrap:anywhere}
+article small{color:var(--mute)}
+article a{color:#ff9aa8}
+ol{margin:10px 0 0;padding-left:22px}
+li{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<h1 id="title">Tournament sign-ups</h1>
+<p id="msg" role="alert"></p>
+<form id="login">
+  <label for="key">Password</label>
+  <input id="key" type="password" autocomplete="current-password" required>
+  <button>Show sign-ups</button>
+</form>
+<main id="main" hidden>
+  <p id="count"></p>
+  <div class="bar"><button id="refresh">Refresh</button><button class="plain" id="csv">Download list (CSV)</button><button class="plain" id="out">Log out</button></div>
+  <div id="teams"></div>
+</main>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  let key = sessionStorage.getItem('fcbKey') || '', teams = [];
+  // Local Pakistani numbers (03xx...) need the country code in a WhatsApp link.
+  const wa = n => n.startsWith('00') ? n.slice(2) : /^03\d{9}$/.test(n) ? '92' + n.slice(1) : /^05\d{8}$/.test(n) ? '966' + n.slice(1) : n;
+
+  const load = async (method = 'GET', query = '') => {
+    let r, j;
+    try {
+      r = await fetch('/api/registrations' + query, { method, headers: { authorization: 'Bearer ' + encodeURIComponent(key) } });
+      j = await r.json();
+    } catch { $('msg').textContent = 'Could not load the list. Check your internet and try again.'; return; }
+    $('msg').textContent = r.ok ? '' : j.error;
+    if (r.status === 401) { key = ''; sessionStorage.removeItem('fcbKey'); }
+    if (!r.ok) { if (r.status === 401) { $('login').hidden = false; $('main').hidden = true; } return; }
+    sessionStorage.setItem('fcbKey', key);
+    teams = j.teams;
+    $('login').hidden = true; $('main').hidden = false;
+    $('title').textContent = j.title + ' sign-ups';
+    $('count').textContent = `${teams.length} registered. Registration is ${j.open ? 'open' : 'closed'}.`;
+    $('teams').innerHTML = teams.map((t, i) => `<article><header><div><h2>${i + 1}. ${esc(t.team)}</h2>
+      <small><a href="https://wa.me/${esc(wa(t.whatsapp))}" target="_blank" rel="noopener">WhatsApp ${esc(t.whatsapp)}</a> · ${esc(new Date(t.created).toLocaleString([], {dateStyle: 'medium', timeStyle: 'short'}))}</small></div>
+      <button class="plain" data-id="${t.id}">Remove</button></header>
+      <ol>${t.players.map(p => `<li>${esc(p.name)} · ID ${esc(p.pubgId)}${p.sub ? ' (sub)' : ''}</li>`).join('')}</ol></article>`).join('') || '<p>No sign-ups yet.</p>';
+  };
+
+  $('login').addEventListener('submit', e => { e.preventDefault(); key = $('key').value; $('key').value = ''; load(); });
+  $('refresh').addEventListener('click', () => load());
+  $('out').addEventListener('click', () => { sessionStorage.removeItem('fcbKey'); location.reload(); });
+  // Remove needs a second tap, so one slip does not delete a team.
+  $('teams').addEventListener('click', e => {
+    const b = e.target.closest('button[data-id]');
+    if (!b) return;
+    if (b.dataset.sure) { load('DELETE', '?id=' + b.dataset.id); return; }
+    b.dataset.sure = '1'; b.textContent = 'Tap again to remove';
+    setTimeout(() => { delete b.dataset.sure; b.textContent = 'Remove'; }, 4000);
+  });
+  $('csv').addEventListener('click', () => {
+    // Quote every cell, and stop a name like "=1+1" from running as a formula.
+    const cell = v => { v = String(v); return '"' + (/^[=+\-@]/.test(v) ? "'" : '') + v.replace(/"/g, '""') + '"'; };
+    const rows = [['Team', 'WhatsApp', 'Registered', 'Player', 'PUBG ID', 'Role']];
+    for (const t of teams) t.players.forEach((p, i) => rows.push([t.team, t.whatsapp, t.created, p.name, p.pubgId, p.sub ? 'Sub' : i ? 'Player' : 'Captain']));
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' }));
+    a.download = 'tournament-sign-ups.csv';
+    a.click();
+  });
+  if (key) load();
+}
+</script>
+</body>
+</html>

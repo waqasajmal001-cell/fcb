@@ -1,8 +1,12 @@
-// Cloudflare Worker: serves the site files, plus two YouTube endpoints:
+// Cloudflare Worker: serves the site files, tournament sign-ups (see
+// registrations.js), plus two YouTube endpoints:
 //   /api/subs  the channel's live subscriber count
 //   /api/live  whether the channel is streaming right now, and which video
-// Both need a secret named YT_API_KEY (a YouTube Data API v3 key) set in the
+// The YouTube ones need a secret named YT_API_KEY (a YouTube Data API v3 key) set in the
 // Cloudflare dashboard.
+import { handleRegistrations } from './registrations.js';
+export { Registrations } from './registrations.js';
+
 const HANDLE = '@fightingcowboy9955';
 const CHANNEL_ID = 'UCERp_b0FOIM7EoBQ9AS2nzQ';   // channel id of @fightingcowboy9955
 const UPLOADS = 'UU' + CHANNEL_ID.slice(2);      // the channel's uploads playlist
@@ -24,6 +28,7 @@ async function liveStatus(key) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.pathname === '/api/register' || url.pathname === '/api/registrations') return handleRegistrations(request, env, url);
     if (url.pathname !== '/api/subs' && url.pathname !== '/api/live') return env.ASSETS.fetch(request);
 
     const cors = { 'access-control-allow-origin': '*', 'content-type': 'application/json' };
