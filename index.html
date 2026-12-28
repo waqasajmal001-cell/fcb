@@ -262,6 +262,7 @@ footer .logo{font-family:Inter,system-ui,sans-serif;font-weight:700;font-size:24
 .signup .intro{color:var(--mute);margin:8px 0 24px;max-width:60ch}
 .signup .fee{margin:-8px 0 24px;font-size:18px}
 .signup .fee b{color:#ffd24a}
+.signup .fee small{display:block;color:var(--mute);font-size:15px}
 .signup .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}
 .signup fieldset{border:1px solid var(--line);border-radius:4px;background:var(--card);margin:0;padding:12px 16px 18px;display:grid;gap:12px}
 .signup legend{padding:0 8px;font-weight:700;color:#fff}
@@ -482,9 +483,10 @@ footer .logo{font-family:Inter,system-ui,sans-serif;font-weight:700;font-size:24
         ${field('name' + i, 'In-game name', `maxlength="30" autocomplete="off" ${req}`)}
         ${field('id' + i, 'PUBG Mobile ID', `inputmode="numeric" maxlength="16" autocomplete="off" ${req}`)}</fieldset>`;
     };
+    const feeLine = t.fee ? `<p class="fee">Entry fee: <b>${esc(t.fee)}</b>${t.payment ? `<small>${esc(t.payment)}</small>` : ''}</p>` : '';
     box.innerHTML = `<h3>${solo ? 'Register to play' : 'Register your team'}</h3>
       <p class="intro">${esc(t.title)}. ${solo ? 'Fill in your details below.' : `The captain fills this in once for the whole team: ${t.players} players${t.subs ? ` and ${t.subs} optional substitute${t.subs > 1 ? 's' : ''}` : ''}.`}${t.closes ? ` Registration closes ${esc(dayLabel(t.closes))}.` : ''}</p>
-      ${t.fee ? `<p class="fee">Entry fee: <b>${esc(t.fee)}</b></p>` : ''}
+      ${feeLine}
       <form novalidate>
         <div class="grid">
           ${solo ? '' : field('team', 'Team name', 'maxlength="40" autocomplete="off" required')}
@@ -543,7 +545,7 @@ footer .logo{font-family:Inter,system-ui,sans-serif;font-weight:700;font-size:24
       const text = [`${t.title} registration`, solo ? '' : `Team: ${name}`, ...players.filter(p => p.name).map((p, i) => `${i + 1}. ${p.name} (ID ${p.pubgId})`)].filter(Boolean).join('\n');
       box.innerHTML = `<h3>${esc(name)} is registered</h3>
         <p class="intro">Your sign-up for the ${esc(t.title)} is saved. The match time and room details are announced on stream.</p>
-        ${t.fee ? `<p class="fee">Entry fee: <b>${esc(t.fee)}</b></p>` : ''}
+        ${feeLine}
         <div class="done-actions"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/${esc(D.registration.whatsapp)}?text=${encodeURIComponent(text)}">Send a copy on WhatsApp</a>
         <a class="btn ghost" target="_blank" rel="noopener" href="${esc(D.watchUrl)}">Visit the channel</a></div>`;
       box.focus({preventScroll: true});

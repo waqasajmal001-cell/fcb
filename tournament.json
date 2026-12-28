@@ -2,6 +2,7 @@
   "id": "m416-tdm",
   "title": "M416 TDM Tournament",
   "fee": "Rs 1,000 per team",
+  "payment": "FCB sends the payment details to the captain on WhatsApp after you register.",
   "open": true,
   "closes": "",
   "players": 4,
