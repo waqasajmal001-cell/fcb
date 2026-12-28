@@ -63,6 +63,8 @@ const DATA = {
       regCloses: "2026-12-20", register: "DM or WhatsApp 0340 4241551 to register your team.", url: "https://wa.me/923404241551",
       note: "Admin decision is final." }
   ],
+  // Shown in the tournaments box whenever no tournament above is upcoming.
+  tournamentTeaser: { title: "M416 TDM Tournament coming soon", text: "The date will be announced on stream." },
   // Visit counter: make a free account at goatcounter.com, turn on
   // "Allow adding visitor counts on your website" in its settings, and put
   // your site code here (for "fcb.goatcounter.com" write "fcb").
@@ -426,7 +428,7 @@ footer .logo{font-family:Inter,system-ui,sans-serif;font-weight:700;font-size:24
       <div class="count" data-end="${target.toISOString()}"></div></div>
       <div class="reg">${regOpen ? `<a class="btn" href="${esc(n.url)}">Register on WhatsApp</a><p>${esc(n.register)}</p>` : '<p>Registration is closed.</p>'}${n.note ? `<p>${esc(n.note)}</p>` : ''}</div>`;
   } else {
-    $('next').innerHTML = '<div><h3>No tournaments scheduled</h3><p>New dates are announced on stream.</p></div>';
+    $('next').innerHTML = `<div><h3>${esc(D.tournamentTeaser.title)}</h3><p>${esc(D.tournamentTeaser.text)}</p></div>`;
   }
   $('tours').innerHTML = upcoming.slice(1).map(t => {
     const x = new Date(t.date + 'T12:00:00Z');
