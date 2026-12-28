@@ -4,6 +4,12 @@
 //   GET    /api/registrations        the sign-up list (needs the ADMIN_KEY password)
 //   DELETE /api/registrations?id=1   removes one team (needs the password)
 // The password is a secret named ADMIN_KEY, set in the Cloudflare dashboard.
+//
+// Each sign-up is also emailed to FCB when two more secrets are set:
+//   RESEND_API_KEY  key from a free resend.com account
+//   NOTIFY_EMAIL    the email address that account was made with. Without an
+//                   own domain, Resend only delivers to that address.
+// The free plan sends 100 emails a day. The list on /admin always has every team.
 import { DurableObject } from 'cloudflare:workers';
 import T from './tournament.json';
 
@@ -99,13 +105,34 @@ export class Registrations extends DurableObject {
   }
 }
 
+export function signupEmail(t, team, listUrl) {
+  const lines = team.players.map((p, i) => `${p.sub ? 'Sub' : `Player ${i + 1}`}: ${p.name} (PUBG ID ${p.pubgId})`);
+  return {
+    subject: `${t.title}: ${team.team} registered`,
+    text: [`Team: ${team.team}`, `WhatsApp: ${team.whatsapp}`, '', ...lines, '', `All sign-ups: ${listUrl}`].join('\n')
+  };
+}
+
+// The team is already saved when this runs, so a failed email is only logged.
+async function emailSignup(env, team, id, listUrl) {
+  if (!env.RESEND_API_KEY || !env.NOTIFY_EMAIL) return;
+  try {
+    const r = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ from: 'FCB sign-ups <onboarding@resend.dev>', to: [env.NOTIFY_EMAIL], ...signupEmail(T, team, listUrl) })
+    });
+    if (!r.ok) console.error(`Sign-up ${id}: email not sent, Resend answered ${r.status}`);
+  } catch (e) { console.error(`Sign-up ${id}: email not sent, ${e.message}`); }
+}
+
 async function samePassword(a, b) {
   const h = async s => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
   const [x, y] = await Promise.all([h(a), h(b)]);
   return crypto.subtle.timingSafeEqual(x, y);
 }
 
-export async function handleRegistrations(request, env, url) {
+export async function handleRegistrations(request, env, ctx, url) {
   const store = env.REGISTRATIONS.get(env.REGISTRATIONS.idFromName('main'));
   const ip = request.headers.get('cf-connecting-ip') || 'unknown';
   const reply = (data, status = 200, headers = {}) => new Response(JSON.stringify(data),
@@ -126,6 +153,7 @@ export async function handleRegistrations(request, env, url) {
     // "website" is a field people never see. Only bots fill it in.
     if (body.website) return reply({ ok: true }, 201, cors);
     const { status, ...result } = await store.add(T, team, ip);
+    if (status === 201) ctx.waitUntil(emailSignup(env, team, result.id, url.origin + '/admin'));
     return reply(result, status, cors);
   }
 
