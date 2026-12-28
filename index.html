@@ -268,6 +268,7 @@ footer .logo{font-family:Inter,system-ui,sans-serif;font-weight:700;font-size:24
 .signup input{display:block;width:100%;min-height:46px;margin-top:4px;padding:10px 12px;font:16px/1.4 Inter,system-ui,sans-serif;color:var(--ink);background:#070304;border:1px solid #75434b;border-radius:3px}
 .signup input:focus-visible{outline:2px solid #fff;outline-offset:1px}
 .signup input[aria-invalid=true]{border-color:#ff8495;box-shadow:0 0 0 1px #ff8495}
+.signup .hint{display:block;color:var(--mute);font-size:14px;font-weight:400;margin-top:4px}
 .signup .err{display:block;color:#ff9aa8;font-size:14px;font-weight:500;margin-top:4px}
 .signup .err:empty{display:none}
 .signup .send{margin-top:20px;display:grid;gap:12px;justify-items:start}
@@ -470,7 +471,7 @@ footer .logo{font-family:Inter,system-ui,sans-serif;font-weight:700;font-size:24
   // Registration form, built from tournament.json.
   const showForm = t => {
     const box = $('register'), solo = t.players === 1, total = t.players + t.subs;
-    const field = (id, label, attrs) => `<label>${label}<input name="${id}" id="f-${id}" aria-describedby="e-${id}" ${attrs}><span class="err" id="e-${id}"></span></label>`;
+    const field = (id, label, attrs, hint = '') => `<label>${label}<input name="${id}" id="f-${id}" aria-describedby="h-${id} e-${id}" ${attrs}>${hint && `<span class="hint" id="h-${id}">${hint}</span>`}<span class="err" id="e-${id}"></span></label>`;
     const player = i => {
       const sub = i >= t.players, req = sub ? '' : 'required';
       const who = solo && !sub ? 'Your details' : sub ? 'Substitute <small>(optional)</small>' : `Player ${i + 1}${i ? '' : ' <small>(captain)</small>'}`;
@@ -483,7 +484,7 @@ footer .logo{font-family:Inter,system-ui,sans-serif;font-weight:700;font-size:24
       <form novalidate>
         <div class="grid">
           ${solo ? '' : field('team', 'Team name', 'maxlength="40" autocomplete="off" required')}
-          ${field('whatsapp', solo ? 'WhatsApp number' : 'Captain\'s WhatsApp number', 'type="tel" inputmode="tel" maxlength="24" autocomplete="tel" required')}
+          ${field('whatsapp', solo ? 'WhatsApp number' : 'Captain\'s WhatsApp number', 'type="tel" inputmode="tel" maxlength="24" autocomplete="tel" required', 'Example: +92 300 1234567')}
         </div>
         <div class="grid" style="margin-top:20px">${Array.from({length: total}, (_, i) => player(i)).join('')}</div>
         <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
@@ -509,7 +510,7 @@ footer .logo{font-family:Inter,system-ui,sans-serif;font-weight:700;font-size:24
       const val = id => form.elements[id] ? form.elements[id].value.trim() : '';
       const num = id => val(id).replace(/\D/g, '');
       if (!solo && val('team').length < 2) fail('team', 'Enter your team name.');
-      if (num('whatsapp').length < 10 || num('whatsapp').length > 15) fail('whatsapp', 'Enter a full WhatsApp number, like 0300 1234567.');
+      if (num('whatsapp').length < 10 || num('whatsapp').length > 15) fail('whatsapp', 'Enter a full WhatsApp number, like +92 300 1234567.');
       for (let i = 0; i < total; i++) {
         if (i >= t.players && !val('name' + i) && !val('id' + i)) continue;
         if (!val('name' + i)) fail('name' + i, 'Enter the in-game name.');

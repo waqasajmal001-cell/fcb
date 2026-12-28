@@ -32,7 +32,7 @@ export function validate(body, t) {
   const team = clean(body.team, 40);
   if (t.players > 1 && team.length < 2) return bad('team', 'Enter your team name.');
   const whatsapp = digits(body.whatsapp);
-  if (whatsapp.length < 10 || whatsapp.length > 15) return bad('whatsapp', 'Enter a full WhatsApp number, like 0300 1234567 or +966 5xxxxxxxx.');
+  if (whatsapp.length < 10 || whatsapp.length > 15) return bad('whatsapp', 'Enter a full WhatsApp number, like +92 300 1234567.');
   const list = Array.isArray(body.players) ? body.players.slice(0, total) : [];
   const players = [];
   for (let i = 0; i < total; i++) {
