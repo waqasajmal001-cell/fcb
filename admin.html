@@ -83,7 +83,8 @@ li{overflow-wrap:anywhere}
     try {
       const r = await fetch('/api/test-email', { method: 'POST', headers: { authorization: 'Bearer ' + encodeURIComponent(key) } });
       const j = await r.json();
-      $('mailMsg').textContent = r.ok ? 'Resend accepted the test email. Check your inbox and spam folder.' : 'Email not sent. ' + j.error;
+      $('mailMsg').textContent = r.ok ? `Resend accepted the test email to ${j.to}. Check your inbox and spam folder.`
+        : `Email not sent${j.to ? ` to ${j.to}` : ''}. ${j.error}`;
     } catch { $('mailMsg').textContent = 'Could not send. Check your internet and try again.'; }
     $('mail').disabled = false;
   });

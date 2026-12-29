@@ -115,12 +115,16 @@ export function signupEmail(t, team, listUrl) {
   };
 }
 
+// Picks the address out of the secret, so quotes, spaces or a capital first
+// letter from a phone keyboard do not make it differ from the Resend account's.
+export const notifyAddress = env => ((env.NOTIFY_EMAIL || '').match(/[\w.+-]+@[\w-]+(\.[\w-]+)+/) || [''])[0].toLowerCase();
+
 // Returns '' when Resend accepted the email, or the reason it was not sent.
 async function sendEmail(env, email) {
   // Trimmed because a pasted secret often ends with a space or a line break.
-  const key = (env.RESEND_API_KEY || '').trim(), to = (env.NOTIFY_EMAIL || '').trim();
+  const key = (env.RESEND_API_KEY || '').trim(), to = notifyAddress(env);
   const missing = [!key && 'RESEND_API_KEY', !to && 'NOTIFY_EMAIL'].filter(Boolean);
-  if (missing.length) return `Not set in Cloudflare: ${missing.join(' and ')}.`;
+  if (missing.length) return `Missing or not valid in Cloudflare: ${missing.join(' and ')}.`;
   try {
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
@@ -186,7 +190,8 @@ export async function handleRegistrations(request, env, ctx, url) {
   if (url.pathname === '/api/test-email') {
     if (request.method !== 'POST') return reply({ error: 'Not allowed.' }, 405);
     const error = await sendEmail(env, { subject: `${T.title}: test email`, text: `Sign-up emails are working. All sign-ups: ${url.origin}/admin` });
-    return error ? reply({ error }, 502) : reply({ ok: true });
+    const to = notifyAddress(env);
+    return error ? reply({ error, to }, 502) : reply({ ok: true, to });
   }
   if (request.method === 'DELETE') {
     const id = Number(url.searchParams.get('id'));
