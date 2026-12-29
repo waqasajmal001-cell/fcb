@@ -21,9 +21,9 @@ const MAX_BODY = 5000;
 const clean = (s, max) => String(s ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 const digits = s => String(s ?? '').replace(/\D/g, '');
 
-// Sign-ups stop at the end of the closing day, or when the tournament starts (both Pakistan time).
-export const isOpen = (t, now = Date.now()) => t.open && (!t.closes || now < Date.parse(`${t.closes}T23:59:59+05:00`))
-  && (!t.starts || now < Date.parse(`${t.starts}:00+05:00`));
+// Sign-ups stop at the closing time, or when the tournament starts (both Pakistan time).
+export const isOpen = (t, now = Date.now()) => t.open
+  && [t.closes, t.starts].every(x => !x || now < Date.parse(`${x}:00+05:00`));
 
 // Returns { team } when the sign-up is good, or { error, field } to show the player.
 export function validate(body, t) {

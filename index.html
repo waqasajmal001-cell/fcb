@@ -57,18 +57,20 @@ const DATA = {
     "FCB will never ask for your password, login or payment to claim a prize."
   ],
   // date is the start day. time is "HH:MM" Pakistan time, or "" if not announced yet.
-  // Leave pool and prizes empty until they are announced. Leave regCloses and
-  // url out when players sign up with the form on the page.
+  // regCloses is the last day to register, and regTime the time that day ("" = midnight).
+  // Leave pool and prizes empty until they are announced. Leave url out when
+  // players sign up with the form on the page.
   tournaments: [
     { name: "M416 TDM Tournament", date: "2027-01-15", time: "22:00", mode: "Team Deathmatch · 4v4", squad: "4 players + 1 sub",
-      entry: "Rs 1,000 per team", pool: "", prizes: [] },
+      entry: "Rs 1,000 per team", pool: "", prizes: [],
+      regCloses: "2027-01-12", regTime: "22:00" },
     { name: "FCB TDM Clash", date: "2026-12-25", time: "22:00", mode: "Team Deathmatch · 4v4", squad: "4 players + 1 sub",
       entry: "Free", pool: "Rs 12,000", prizes: ["Winning team: Rs 10,000", "MVP (top fragger): Rs 2,000"],
       regCloses: "2026-12-20", register: "DM or WhatsApp 0340 4241551 to register your team.", url: "https://wa.me/923404241551",
       note: "Admin decision is final." }
   ],
   // Shown in the tournaments box whenever no tournament above is upcoming.
-  tournamentTeaser: { title: "M416 TDM Tournament coming soon", text: "The date will be announced on stream." },
+  tournamentTeaser: { title: "Next tournament coming soon", text: "The date will be announced on stream." },
   // Registration form in the tournaments box. Team size, open/closed and the
   // closing date are in tournament.json. Sign-ups also stop when "starts" is reached. "url" is where sign-ups are saved.
   // After signing up, players can also send their details to this WhatsApp.
@@ -453,16 +455,17 @@ footer .logo{font-family:Inter,system-ui,sans-serif;font-weight:700;font-size:24
   const startText = t => t.time ? `${dayLabel(t.date)}, ${fmtTime(pk(t.date, t.time))} your time` : `${dayLabel(t.date)}, time announced on stream`;
   if (n) {
     if (n.entry === 'Free') $('next').dataset.ribbon = 'FREE ENTRY';
-    const regOpen = n.regCloses && pk(n.regCloses, '23:59') > Date.now();
-    const target = regOpen ? pk(n.regCloses, '23:59') : pk(n.date, n.time || '00:00');
+    const regEnd = n.regCloses && pk(n.regCloses, n.regTime || '23:59');
+    const regOpen = regEnd && regEnd > Date.now();
+    const target = regOpen ? regEnd : pk(n.date, n.time || '00:00');
     $('next').innerHTML = `
       <div><span>Next up · starts ${esc(startText(n))}</span><h3>${esc(n.name)}</h3>
       <p>${esc(n.mode)} · ${esc(n.squad)} · ${esc(n.entry)} entry</p>
       ${n.pool ? `<div class="pool"><b>${esc(n.pool)}</b><span>prize pool</span></div>` : ''}
       ${n.prizes.length ? `<ul class="prizes">${n.prizes.map(p => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
-      <p class="when">${regOpen ? `Registration closes ${esc(dayLabel(n.regCloses))}. Time left to register:` : 'Starts in:'}</p>
-      <div class="count" data-end="${target.toISOString()}"></div></div>
-      <div class="reg">${regOpen ? `<a class="btn" href="${esc(n.url)}">Register on WhatsApp</a><p>${esc(n.register)}</p>` : n.regCloses ? '<p>Registration is closed.</p>' : ''}${n.note ? `<p>${esc(n.note)}</p>` : ''}</div>`;
+      <p class="when">${regOpen ? `Registration closes ${esc(n.regTime ? startText({date: n.regCloses, time: n.regTime}) : dayLabel(n.regCloses))}. Time left to register:` : 'Starts in:'}</p>
+      <div class="count" data-end="${target.toISOString()}" data-done="${regOpen ? 'Registration is closed.' : 'The tournament has started. Watch it on stream!'}"></div></div>
+      <div class="reg">${regOpen ? (n.url ? `<a class="btn" href="${esc(n.url)}">Register on WhatsApp</a><p>${esc(n.register)}</p>` : '') : n.regCloses ? '<p>Registration is closed.</p>' : ''}${n.note ? `<p>${esc(n.note)}</p>` : ''}</div>`;
   } else {
     $('next').innerHTML = `<div><h3>${esc(D.tournamentTeaser.title)}</h3><p>${esc(D.tournamentTeaser.text)}</p></div>`;
   }
@@ -477,6 +480,7 @@ footer .logo{font-family:Inter,system-ui,sans-serif;font-weight:700;font-size:24
   }).join('');
 
   // Registration form, built from tournament.json.
+  const moment = s => ({ date: s.slice(0, 10), time: s.slice(11) });   // "2027-01-12T22:00", Pakistan time
   const showForm = t => {
     const box = $('register'), solo = t.players === 1, total = t.players + t.subs;
     const field = (id, label, attrs, hint = '') => `<label>${label}<input name="${id}" id="f-${id}" aria-describedby="h-${id} e-${id}" ${attrs}>${hint && `<span class="hint" id="h-${id}">${hint}</span>`}<span class="err" id="e-${id}"></span></label>`;
@@ -489,7 +493,7 @@ footer .logo{font-family:Inter,system-ui,sans-serif;font-weight:700;font-size:24
     };
     const feeLine = t.fee ? `<p class="fee">Entry fee: <b>${esc(t.fee)}</b>${t.payment ? `<small>${esc(t.payment)}</small>` : ''}</p>` : '';
     box.innerHTML = `<h3>${solo ? 'Register to play' : 'Register your team'}</h3>
-      <p class="intro">${esc(t.title)}. ${solo ? 'Fill in your details below.' : `The captain fills this in once for the whole team: ${t.players} players${t.subs ? ` and ${t.subs} optional substitute${t.subs > 1 ? 's' : ''}` : ''}.`}${t.closes ? ` Registration closes ${esc(dayLabel(t.closes))}.` : ''}</p>
+      <p class="intro">${esc(t.title)}. ${solo ? 'Fill in your details below.' : `The captain fills this in once for the whole team: ${t.players} players${t.subs ? ` and ${t.subs} optional substitute${t.subs > 1 ? 's' : ''}` : ''}.`}${t.closes ? ` Registration closes ${esc(startText(moment(t.closes)))}.` : ''}</p>
       ${feeLine}
       <form novalidate>
         <div class="grid">
@@ -548,7 +552,7 @@ footer .logo{font-family:Inter,system-ui,sans-serif;font-weight:700;font-size:24
       const name = val('team') || players[0].name;
       const text = [`${t.title} registration`, solo ? '' : `Team: ${name}`, ...players.filter(p => p.name).map((p, i) => `${i + 1}. ${p.name} (ID ${p.pubgId})`)].filter(Boolean).join('\n');
       box.innerHTML = `<h3>${esc(name)} is registered</h3>
-        <p class="intro">Your sign-up for the ${esc(t.title)} is saved. ${t.starts ? `It starts ${esc(startText({date: t.starts.slice(0, 10), time: t.starts.slice(11)}))}. Room details are shared on stream.` : 'The match time and room details are announced on stream.'}</p>
+        <p class="intro">Your sign-up for the ${esc(t.title)} is saved. ${t.starts ? `It starts ${esc(startText(moment(t.starts)))}. Room details are shared on stream.` : 'The match time and room details are announced on stream.'}</p>
         ${feeLine}
         <div class="done-actions"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/${esc(D.registration.whatsapp)}?text=${encodeURIComponent(text)}">Send a copy on WhatsApp</a>
         <a class="btn ghost" target="_blank" rel="noopener" href="${esc(D.watchUrl)}">Visit the channel</a></div>`;
@@ -564,7 +568,7 @@ footer .logo{font-family:Inter,system-ui,sans-serif;font-weight:700;font-size:24
   };
   if (D.registration && location.protocol.startsWith('http')) {
     fetch('tournament.json').then(r => r.ok ? r.json() : null).then(t => {
-      if (t && t.open && (!t.starts || pk(t.starts.slice(0, 10), t.starts.slice(11)) > Date.now()) && (!t.closes || pk(t.closes, '23:59') > Date.now())) showForm(t);
+      if (t && t.open && [t.closes, t.starts].every(x => !x || pk(moment(x).date, moment(x).time) > Date.now())) showForm(t);
     }).catch(() => {});
   }
 
@@ -638,7 +642,7 @@ footer .logo{font-family:Inter,system-ui,sans-serif;font-weight:700;font-size:24
   const tick = () => {
     for (const el of document.querySelectorAll('.count')) {
       let ms = when(el.dataset.end) - Date.now();
-      if (ms <= 0) { el.className = 'count done'; el.textContent = el.dataset.daily ? 'Room is running now. Join the stream!' : 'Ended. Winners announced on stream.'; continue; }
+      if (ms <= 0) { el.className = 'count done'; el.textContent = el.dataset.daily ? 'Room is running now. Join the stream!' : el.dataset.done || 'Ended. Winners announced on stream.'; continue; }
       const parts = (el.dataset.daily ? [] : [['days', 864e5]]).concat([ ['hrs', 36e5], ['min', 6e4], ['sec', 1e3]]).map(([l, u]) => { const v = Math.floor(ms / u); ms -= v * u; return `<span><b>${v}</b>${l}</span>`; });
       el.innerHTML = parts.join('');
     }

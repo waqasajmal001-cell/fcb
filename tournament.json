@@ -5,7 +5,7 @@
   "fee": "Rs 1,000 per team",
   "payment": "FCB sends the payment details to the captain on WhatsApp after you register.",
   "open": true,
-  "closes": "",
+  "closes": "2027-01-12T22:00",
   "players": 4,
   "subs": 1,
   "maxTeams": 200
