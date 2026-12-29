@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FightingCowBoy (FCB Gaming) | PUBG Mobile streams, UC giveaways and tournaments</title>
-<meta name="description" content="FightingCowBoy (FCB Gaming) streams PUBG Mobile live on YouTube every night from 10 PM Pakistan time, with daily 300 UC custom room giveaways, free TDM tournaments and UC purchase on WhatsApp.">
+<meta name="description" content="FightingCowBoy (FCB Gaming) streams PUBG Mobile live on YouTube every night from 10 PM Pakistan time, with daily 300 UC custom room giveaways, TDM tournaments and UC purchase on WhatsApp.">
 <meta name="google-site-verification" content="Ue9Z77xcJoi8zdqMJ5_c8z_n-meDhMRNN4v9IpO1mlg">
 <link rel="canonical" href="https://fcbgaming.waqasajmal001.workers.dev/">
 <link rel="icon" type="image/png" href="icon.png">
@@ -13,7 +13,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="FightingCowBoy">
 <meta property="og:title" content="FightingCowBoy (FCB Gaming) | PUBG Mobile streams, UC giveaways and tournaments">
-<meta property="og:description" content="FightingCowBoy (FCB Gaming) streams PUBG Mobile live on YouTube every night from 10 PM Pakistan time, with daily 300 UC custom room giveaways, free TDM tournaments and UC purchase on WhatsApp.">
+<meta property="og:description" content="FightingCowBoy (FCB Gaming) streams PUBG Mobile live on YouTube every night from 10 PM Pakistan time, with daily 300 UC custom room giveaways, TDM tournaments and UC purchase on WhatsApp.">
 <meta property="og:url" content="https://fcbgaming.waqasajmal001.workers.dev/">
 <meta property="og:image" content="https://fcbgaming.waqasajmal001.workers.dev/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -21,7 +21,7 @@
 <meta property="og:image:alt" content="FCB Gaming logo with the FightingCowBoy name">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="FightingCowBoy (FCB Gaming) | PUBG Mobile streams, UC giveaways and tournaments">
-<meta name="twitter:description" content="FightingCowBoy (FCB Gaming) streams PUBG Mobile live on YouTube every night from 10 PM Pakistan time, with daily 300 UC custom room giveaways, free TDM tournaments and UC purchase on WhatsApp.">
+<meta name="twitter:description" content="FightingCowBoy (FCB Gaming) streams PUBG Mobile live on YouTube every night from 10 PM Pakistan time, with daily 300 UC custom room giveaways, TDM tournaments and UC purchase on WhatsApp.">
 <meta name="twitter:image" content="https://fcbgaming.waqasajmal001.workers.dev/og.jpg">
 <meta name="claude:search" content="A one-page streamer website for FCB showing live stream status, the daily stream time in Pakistan time and the viewer's local time, a daily 300 UC custom room giveaway for PUBG Mobile with how to enter and rules, and upcoming community tournaments such as a 4v4 Team Deathmatch cup with prizes and a registration countdown. Dark gothic blood raven style in black and crimson, with the FCB Gaming logo and countdown timers. Also known as a streamer landing page, gaming channel hub or link-in-bio page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -57,14 +57,25 @@ const DATA = {
     "FCB will never ask for your password, login or payment to claim a prize."
   ],
   // date is the start day. time is "HH:MM" Pakistan time, or "" if not announced yet.
+  // regCloses is the last day to register, and regTime the time that day ("" = midnight).
+  // Leave pool and prizes empty until they are announced. Leave url out when
+  // players sign up with the form on the page.
   tournaments: [
+    { name: "M416 TDM Tournament", date: "2027-01-15", time: "22:00", mode: "Team Deathmatch · 4v4", squad: "4 players + 1 sub",
+      entry: "Rs 1,000 per team", pool: "Rs 25,000",
+      prizes: ["Winning team: Rs 20,000", "Tournament MVP (most kills): Rs 5,000"],
+      regCloses: "2027-01-12", regTime: "22:00" },
     { name: "FCB TDM Clash", date: "2026-12-25", time: "22:00", mode: "Team Deathmatch · 4v4", squad: "4 players + 1 sub",
       entry: "Free", pool: "Rs 12,000", prizes: ["Winning team: Rs 10,000", "MVP (top fragger): Rs 2,000"],
       regCloses: "2026-12-20", register: "DM or WhatsApp 0340 4241551 to register your team.", url: "https://wa.me/923404241551",
       note: "Admin decision is final." }
   ],
   // Shown in the tournaments box whenever no tournament above is upcoming.
-  tournamentTeaser: { title: "M416 TDM Tournament coming soon", text: "The date will be announced on stream." },
+  tournamentTeaser: { title: "Next tournament coming soon", text: "The date will be announced on stream." },
+  // Registration form in the tournaments box. Team size, open/closed and the
+  // closing date are in tournament.json. Sign-ups also stop when "starts" is reached. "url" is where sign-ups are saved.
+  // After signing up, players can also send their details to this WhatsApp.
+  registration: { url: "https://fcbgaming.waqasajmal001.workers.dev/api/register", whatsapp: "923404241551" },
   // Visit counter: make a free account at goatcounter.com, turn on
   // "Allow adding visitor counts on your website" in its settings, and put
   // your site code here (for "fcb.goatcounter.com" write "fcb").
@@ -241,7 +252,7 @@ h2::after{content:"";position:absolute;left:0;bottom:0;width:72px;height:3px;bac
 .goal .bar{height:20px}
 .goal .bar i{background:linear-gradient(90deg,var(--blood),var(--red),#ff6a7f),repeating-linear-gradient(45deg,transparent 0 10px,rgba(255,255,255,.12) 10px 20px);background-blend-mode:overlay}
 .next{position:relative;overflow:hidden}
-.next::before{content:"FREE ENTRY";position:absolute;top:22px;right:-44px;transform:rotate(35deg);background:#ffd24a;color:#1a0505;font:900 12px/1 Inter,sans-serif;letter-spacing:.12em;padding:7px 52px;box-shadow:0 0 18px rgba(255,190,40,.5)}
+.next[data-ribbon]::before{content:attr(data-ribbon);position:absolute;top:22px;right:-44px;transform:rotate(35deg);background:#ffd24a;color:#1a0505;font:900 12px/1 Inter,sans-serif;letter-spacing:.12em;padding:7px 52px;box-shadow:0 0 18px rgba(255,190,40,.5)}
 .btn{border-radius:3px;transition:filter .2s,transform .2s,box-shadow .2s}
 .btn:hover{transform:translateY(-1px);box-shadow:0 0 32px rgba(227,32,63,.6)}
 .btn.ghost:hover{background:rgba(227,32,63,.12)}
@@ -252,6 +263,33 @@ h2::after{content:"";position:absolute;left:0;bottom:0;width:72px;height:3px;bac
 footer .logo{font-family:Inter,system-ui,sans-serif;font-weight:700;font-size:24px}
 .rv .reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
 .rv .reveal.in{opacity:1;transform:none}
+.pool{flex-wrap:wrap;row-gap:0}.pool b,.pool span{white-space:nowrap}
+/* tournament registration form */
+.signup{background:var(--deep);border:1px solid var(--line);border-top:3px solid var(--red);border-radius:4px;padding:clamp(20px,3vw,40px);scroll-margin-top:90px}
+.signup h3{font-size:clamp(26px,3.4vw,38px)}
+.signup .intro{color:var(--mute);margin:8px 0 24px;max-width:60ch}
+.signup .fee{margin:-8px 0 24px;font-size:18px}
+.signup .fee b{color:#ffd24a}
+.signup .fee small{display:block;color:var(--mute);font-size:15px}
+.signup .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}
+.signup fieldset{border:1px solid var(--line);border-radius:4px;background:var(--card);margin:0;padding:12px 16px 18px;display:grid;gap:12px}
+.signup legend{padding:0 8px;font-weight:700;color:#fff}
+.signup legend small{color:var(--mute);font-weight:400}
+.signup label{display:block;font-weight:700;font-size:15px}
+.signup input{display:block;width:100%;min-height:46px;margin-top:4px;padding:10px 12px;font:16px/1.4 Inter,system-ui,sans-serif;color:var(--ink);background:#070304;border:1px solid #75434b;border-radius:3px}
+.signup input:focus-visible{outline:2px solid #fff;outline-offset:1px}
+.signup input[aria-invalid=true]{border-color:#ff8495;box-shadow:0 0 0 1px #ff8495}
+.signup .hint{display:block;color:var(--mute);font-size:14px;font-weight:400;margin-top:4px}
+.signup .err{display:block;color:#ff9aa8;font-size:14px;font-weight:500;margin-top:4px}
+.signup .err:empty{display:none}
+.signup .send{margin-top:20px;display:grid;gap:12px;justify-items:start}
+.signup .send p{margin:0;color:var(--mute);font-size:14px;max-width:60ch}
+.signup .send .err{font-size:16px}
+.signup .btn{cursor:pointer;font:700 16px/1.4 Inter,system-ui,sans-serif}
+.signup .btn:disabled{opacity:.6;cursor:wait}
+.signup .hp{position:absolute;left:-9999px}
+.signup .done-actions{display:flex;gap:12px;flex-wrap:wrap}
+@media(max-width:640px){.signup .grid{grid-template-columns:minmax(0,1fr)}.signup .send .btn{width:100%;justify-content:center}}
 @media(max-width:820px){#hero{min-height:0}.next::before{top:16px;right:-50px;font-size:10px}}
 @media(max-width:480px){.stats{gap:6px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.stats li{padding:6px 8px}.stats b{font-size:17px}.stats span{font-size:11.5px;line-height:1.3;display:block}.count span{min-width:64px}.count b{font-size:28px}}
 </style>
@@ -274,7 +312,7 @@ footer .logo{font-family:Inter,system-ui,sans-serif;font-weight:700;font-size:24
     </div>
     <ul class="stats">
       <li><b>300 UC</b><span>giveaway every day</span></li>
-      <li><b>Free</b><span>TDM tournaments</span></li>
+      <li><b>4v4</b><span>TDM tournaments</span></li>
       <li><b>10 PM</b><span>live every night</span></li>
     </ul>
   </div>
@@ -329,6 +367,7 @@ footer .logo{font-family:Inter,system-ui,sans-serif;font-weight:700;font-size:24
   </div>
   <div class="reveal next" id="next"></div>
   <div id="tours"></div>
+  <div class="signup" id="register" tabindex="-1" hidden></div>
   </div></section>
 
 <footer id="socials" class="band"><div class="wrap">
@@ -417,16 +456,18 @@ footer .logo{font-family:Inter,system-ui,sans-serif;font-weight:700;font-size:24
   const n = upcoming[0];
   const startText = t => t.time ? `${dayLabel(t.date)}, ${fmtTime(pk(t.date, t.time))} your time` : `${dayLabel(t.date)}, time announced on stream`;
   if (n) {
-    const regOpen = n.regCloses && pk(n.regCloses, '23:59') > Date.now();
-    const target = regOpen ? pk(n.regCloses, '23:59') : pk(n.date, n.time || '00:00');
+    if (n.entry === 'Free') $('next').dataset.ribbon = 'FREE ENTRY';
+    const regEnd = n.regCloses && pk(n.regCloses, n.regTime || '23:59');
+    const regOpen = regEnd && regEnd > Date.now();
+    const target = regOpen ? regEnd : pk(n.date, n.time || '00:00');
     $('next').innerHTML = `
       <div><span>Next up · starts ${esc(startText(n))}</span><h3>${esc(n.name)}</h3>
       <p>${esc(n.mode)} · ${esc(n.squad)} · ${esc(n.entry)} entry</p>
-      <div class="pool"><b>${esc(n.pool)}</b><span>prize pool</span></div>
-      <ul class="prizes">${n.prizes.map(p => `<li>${esc(p)}</li>`).join('')}</ul>
-      <p class="when">${regOpen ? `Registration closes ${esc(dayLabel(n.regCloses))}. Time left to register:` : 'Starts in:'}</p>
-      <div class="count" data-end="${target.toISOString()}"></div></div>
-      <div class="reg">${regOpen ? `<a class="btn" href="${esc(n.url)}">Register on WhatsApp</a><p>${esc(n.register)}</p>` : '<p>Registration is closed.</p>'}${n.note ? `<p>${esc(n.note)}</p>` : ''}</div>`;
+      ${n.pool ? `<div class="pool"><b>${esc(n.pool)}</b><span>prize pool</span></div>` : ''}
+      ${n.prizes.length ? `<ul class="prizes">${n.prizes.map(p => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
+      <p class="when">${regOpen ? `Registration closes ${esc(n.regTime ? startText({date: n.regCloses, time: n.regTime}) : dayLabel(n.regCloses))}. Time left to register:` : 'Starts in:'}</p>
+      <div class="count" data-end="${target.toISOString()}" data-done="${regOpen ? 'Registration is closed.' : 'The tournament has started. Watch it on stream!'}"></div></div>
+      <div class="reg">${regOpen ? (n.url ? `<a class="btn" href="${esc(n.url)}">Register on WhatsApp</a><p>${esc(n.register)}</p>` : '') : n.regCloses ? '<p>Registration is closed.</p>' : ''}${n.note ? `<p>${esc(n.note)}</p>` : ''}</div>`;
   } else {
     $('next').innerHTML = `<div><h3>${esc(D.tournamentTeaser.title)}</h3><p>${esc(D.tournamentTeaser.text)}</p></div>`;
   }
@@ -439,6 +480,99 @@ footer .logo{font-family:Inter,system-ui,sans-serif;font-weight:700;font-size:24
       <a class="btn side" href="${esc(t.url)}">Register</a>
     </div>`;
   }).join('');
+
+  // Registration form, built from tournament.json.
+  const moment = s => ({ date: s.slice(0, 10), time: s.slice(11) });   // "2027-01-12T22:00", Pakistan time
+  const showForm = t => {
+    const box = $('register'), solo = t.players === 1, total = t.players + t.subs;
+    const field = (id, label, attrs, hint = '') => `<label>${label}<input name="${id}" id="f-${id}" aria-describedby="h-${id} e-${id}" ${attrs}>${hint && `<span class="hint" id="h-${id}">${hint}</span>`}<span class="err" id="e-${id}"></span></label>`;
+    const player = i => {
+      const sub = i >= t.players, req = sub ? '' : 'required';
+      const who = solo && !sub ? 'Your details' : sub ? 'Substitute <small>(optional)</small>' : `Player ${i + 1}${i ? '' : ' <small>(captain)</small>'}`;
+      return `<fieldset><legend>${who}</legend>
+        ${field('name' + i, 'In-game name', `maxlength="30" autocomplete="off" ${req}`)}
+        ${field('id' + i, 'PUBG Mobile ID', `inputmode="numeric" maxlength="16" autocomplete="off" ${req}`)}</fieldset>`;
+    };
+    const feeLine = t.fee ? `<p class="fee">Entry fee: <b>${esc(t.fee)}</b>${t.payment ? `<small>${esc(t.payment)}</small>` : ''}</p>` : '';
+    box.innerHTML = `<h3>${solo ? 'Register to play' : 'Register your team'}</h3>
+      <p class="intro">${esc(t.title)}. ${solo ? 'Fill in your details below.' : `The captain fills this in once for the whole team: ${t.players} players${t.subs ? ` and ${t.subs} optional substitute${t.subs > 1 ? 's' : ''}` : ''}.`}${t.closes ? ` Registration closes ${esc(startText(moment(t.closes)))}.` : ''}</p>
+      ${feeLine}
+      <form novalidate>
+        <div class="grid">
+          ${solo ? '' : field('team', 'Team name', 'maxlength="40" autocomplete="off" required')}
+          ${field('whatsapp', solo ? 'WhatsApp number' : 'Captain\'s WhatsApp number', 'type="tel" inputmode="tel" maxlength="24" autocomplete="tel" required', 'Example: +92 300 1234567')}
+        </div>
+        <div class="grid" style="margin-top:20px">${Array.from({length: total}, (_, i) => player(i)).join('')}</div>
+        <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+        <div class="send"><span class="err" id="e-form" role="alert"></span>
+          <button class="btn" type="submit">${solo ? 'Register' : 'Register team'}</button>
+          <p>Your WhatsApp number and PUBG IDs are not shown on the website. FCB uses them to run this tournament.</p></div>
+      </form>`;
+    box.hidden = false;
+
+    const form = box.querySelector('form'), button = form.querySelector('button');
+    const fail = (id, text) => {
+      const input = id && form.elements[id];
+      if (!input) { $('e-form').textContent = text; return; }
+      input.setAttribute('aria-invalid', 'true');
+      $('e-' + id).textContent = text;
+    };
+    const clear = input => { input.removeAttribute('aria-invalid'); const e = $('e-' + input.name); if (e) e.textContent = ''; };
+    form.addEventListener('input', e => clear(e.target));
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      for (const i of form.querySelectorAll('input')) clear(i);
+      $('e-form').textContent = '';
+      const val = id => form.elements[id] ? form.elements[id].value.trim() : '';
+      const num = id => val(id).replace(/\D/g, '');
+      if (!solo && val('team').length < 2) fail('team', 'Enter your team name.');
+      if (num('whatsapp').length < 10 || num('whatsapp').length > 15) fail('whatsapp', 'Enter a full WhatsApp number, like +92 300 1234567.');
+      for (let i = 0; i < total; i++) {
+        if (i >= t.players && !val('name' + i) && !val('id' + i)) continue;
+        if (!val('name' + i)) fail('name' + i, 'Enter the in-game name.');
+        if (num('id' + i).length < 6 || num('id' + i).length > 12) fail('id' + i, 'Enter the PUBG Mobile ID, a number of 6 to 12 digits.');
+      }
+      const first = form.querySelector('[aria-invalid=true]');
+      if (first) { first.focus(); return; }
+
+      const players = Array.from({length: total}, (_, i) => ({ name: val('name' + i), pubgId: num('id' + i) }));
+      const label = button.textContent;
+      button.disabled = true; button.textContent = 'Sending…';
+      let res = null, out = {};
+      try {
+        res = await fetch(D.registration.url, { method: 'POST', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ team: val('team'), whatsapp: val('whatsapp'), players, website: val('website') }) });
+        out = await res.json();
+      } catch {}
+      button.disabled = false; button.textContent = label;
+      if (!res || !res.ok) {
+        fail(out.field, out.error || 'Could not send your registration. Check your internet and try again.');
+        const f = out.field && form.elements[out.field];
+        if (f) f.focus();
+        return;
+      }
+      const name = val('team') || players[0].name;
+      const text = [`${t.title} registration`, solo ? '' : `Team: ${name}`, ...players.filter(p => p.name).map((p, i) => `${i + 1}. ${p.name} (ID ${p.pubgId})`)].filter(Boolean).join('\n');
+      box.innerHTML = `<h3>${esc(name)} is registered</h3>
+        <p class="intro">Your sign-up for the ${esc(t.title)} is saved. ${t.starts ? `It starts ${esc(startText(moment(t.starts)))}. Room details are shared on stream.` : 'The match time and room details are announced on stream.'}</p>
+        ${feeLine}
+        <div class="done-actions"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/${esc(D.registration.whatsapp)}?text=${encodeURIComponent(text)}">Send a copy on WhatsApp</a>
+        <a class="btn ghost" target="_blank" rel="noopener" href="${esc(D.watchUrl)}">Visit the channel</a></div>`;
+      box.focus({preventScroll: true});
+      box.scrollIntoView({block: 'start'});
+    });
+
+    // The box above points to the form instead of WhatsApp.
+    const card = $('next');
+    card.querySelector('.reg')?.remove();
+    card.insertAdjacentHTML('beforeend', `<div class="reg"><a class="btn" href="#register">${solo ? 'Register now' : 'Register your team'}</a>${t.fee && !n ? `<p>Entry fee: ${esc(t.fee)}</p>` : ''}</div>`);
+    if (t.fee) delete card.dataset.ribbon;
+  };
+  if (D.registration && location.protocol.startsWith('http')) {
+    fetch('tournament.json').then(r => r.ok ? r.json() : null).then(t => {
+      if (t && t.open && [t.closes, t.starts].every(x => !x || pk(moment(x).date, moment(x).time) > Date.now())) showForm(t);
+    }).catch(() => {});
+  }
 
   [['ucBuy', D.ucPurchase], ['collab', D.collab]].forEach(([id, w]) => {
     const u = $(id);
@@ -510,7 +644,7 @@ footer .logo{font-family:Inter,system-ui,sans-serif;font-weight:700;font-size:24
   const tick = () => {
     for (const el of document.querySelectorAll('.count')) {
       let ms = when(el.dataset.end) - Date.now();
-      if (ms <= 0) { el.className = 'count done'; el.textContent = el.dataset.daily ? 'Room is running now. Join the stream!' : 'Ended. Winners announced on stream.'; continue; }
+      if (ms <= 0) { el.className = 'count done'; el.textContent = el.dataset.daily ? 'Room is running now. Join the stream!' : el.dataset.done || 'Ended. Winners announced on stream.'; continue; }
       const parts = (el.dataset.daily ? [] : [['days', 864e5]]).concat([ ['hrs', 36e5], ['min', 6e4], ['sec', 1e3]]).map(([l, u]) => { const v = Math.floor(ms / u); ms -= v * u; return `<span><b>${v}</b>${l}</span>`; });
       el.innerHTML = parts.join('');
     }

@@ -1,5 +1,6 @@
 wrangler.jsonc
 worker.js
+registrations.js
 .git
 .git/**
 .assetsignore

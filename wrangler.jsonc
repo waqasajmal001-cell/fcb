@@ -1,6 +1,7 @@
 {
   // Cloudflare Worker that serves this folder as a static site,
-  // plus /api/subs (see worker.js) for the live YouTube subscriber count.
+  // plus /api/subs (see worker.js) for the live YouTube subscriber count
+  // and tournament sign-ups (see registrations.js), saved in a small database.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "fcbgaming",
   "main": "worker.js",
@@ -9,5 +10,11 @@
     "directory": "./",
     "binding": "ASSETS",
     "run_worker_first": ["/api/*"]
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "REGISTRATIONS", "class_name": "Registrations" }]
+  },
+  "exports": {
+    "Registrations": { "type": "durable-object", "storage": "sqlite" }
   }
 }
