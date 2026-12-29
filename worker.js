@@ -28,7 +28,7 @@ async function liveStatus(key) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    if (url.pathname === '/api/register' || url.pathname === '/api/registrations') return handleRegistrations(request, env, ctx, url);
+    if (['/api/register', '/api/registrations', '/api/test-email'].includes(url.pathname)) return handleRegistrations(request, env, ctx, url);
     if (url.pathname !== '/api/subs' && url.pathname !== '/api/live') return env.ASSETS.fetch(request);
 
     const cors = { 'access-control-allow-origin': '*', 'content-type': 'application/json' };

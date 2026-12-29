@@ -3,6 +3,7 @@
 //   POST   /api/register             a team signs up (public)
 //   GET    /api/registrations        the sign-up list (needs the ADMIN_KEY password)
 //   DELETE /api/registrations?id=1   removes one team (needs the password)
+//   POST   /api/test-email           sends a test email (needs the password)
 // The password is a secret named ADMIN_KEY, set in the Cloudflare dashboard.
 //
 // Each sign-up is also emailed to FCB when two more secrets are set:
@@ -114,17 +115,31 @@ export function signupEmail(t, team, listUrl) {
   };
 }
 
-// The team is already saved when this runs, so a failed email is only logged.
-async function emailSignup(env, team, id, listUrl) {
-  if (!env.RESEND_API_KEY || !env.NOTIFY_EMAIL) return;
+// Returns '' when Resend accepted the email, or the reason it was not sent.
+async function sendEmail(env, email) {
+  // Trimmed because a pasted secret often ends with a space or a line break.
+  const key = (env.RESEND_API_KEY || '').trim(), to = (env.NOTIFY_EMAIL || '').trim();
+  const missing = [!key && 'RESEND_API_KEY', !to && 'NOTIFY_EMAIL'].filter(Boolean);
+  if (missing.length) return `Not set in Cloudflare: ${missing.join(' and ')}.`;
   try {
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
-      headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ from: 'FCB sign-ups <onboarding@resend.dev>', to: [env.NOTIFY_EMAIL], ...signupEmail(T, team, listUrl) })
+      // Resend refuses requests without a user-agent, and Workers do not add one.
+      headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json', 'user-agent': 'fcbgaming-signups/1.0' },
+      body: JSON.stringify({ from: 'FCB sign-ups <onboarding@resend.dev>', to: [to], ...email })
     });
-    if (!r.ok) console.error(`Sign-up ${id}: email not sent, Resend answered ${r.status}`);
-  } catch (e) { console.error(`Sign-up ${id}: email not sent, ${e.message}`); }
+    if (r.ok) return '';
+    const text = await r.text();
+    let reason = text;
+    try { reason = JSON.parse(text).message || text; } catch {}
+    return `Resend refused it (${r.status}): ${clean(reason, 300)}`;
+  } catch (e) { return `Could not reach Resend: ${e.message}`; }
+}
+
+// The team is already saved when this runs, so a failed email is only logged.
+async function emailSignup(env, team, id, listUrl) {
+  const error = await sendEmail(env, signupEmail(T, team, listUrl));
+  if (error) console.error(`Sign-up ${id}: email not sent. ${error}`);
 }
 
 async function samePassword(a, b) {
@@ -167,6 +182,11 @@ export async function handleRegistrations(request, env, ctx, url) {
   if (!await samePassword(password, env.ADMIN_KEY)) {
     await store.passwordTries(ip, true);
     return reply({ error: 'Wrong password.' }, 401);
+  }
+  if (url.pathname === '/api/test-email') {
+    if (request.method !== 'POST') return reply({ error: 'Not allowed.' }, 405);
+    const error = await sendEmail(env, { subject: `${T.title}: test email`, text: `Sign-up emails are working. All sign-ups: ${url.origin}/admin` });
+    return error ? reply({ error }, 502) : reply({ ok: true });
   }
   if (request.method === 'DELETE') {
     const id = Number(url.searchParams.get('id'));
